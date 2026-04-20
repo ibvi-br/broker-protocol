@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package ibvi.chat.v1;
+
+option go_package = "github.com/ibvi-br/broker-protocol/gen/go/chat/v1;chatv1";
+
+import "google/protobuf/timestamp.proto";
+
+// v1.ConversationOpened — emitted when a new conversation is established
+// between a contact and the platform.
+message ConversationOpened {
+  string conversation_id = 1;
+  string contact_ref = 2;       // opaque UUID reference
+  string channel = 3;           // "whatsapp" | "telegram" | "web"
+  google.protobuf.Timestamp opened_at = 4;
+}
+
+// v1.MessageReceived — emitted when an inbound message arrives from a channel
+// (e.g. Twilio webhook delivers a WhatsApp message from a client).
+message MessageReceived {
+  string message_id = 1;
+  string conversation_id = 2;
+  string from_phone = 3;
+  string body = 4;              // may be empty if message is media-only
+  string direction = 5;         // "inbound" | "outbound"
+  repeated string media_urls = 6;
+  google.protobuf.Timestamp received_at = 7;
+}

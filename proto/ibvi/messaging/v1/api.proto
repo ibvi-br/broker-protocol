@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+// HTTP wire contract for services/messaging. Per RFC-005 §Item 2.
+
+package ibvi.messaging.v1;
+
+option go_package = "github.com/ibvi-br/broker-protocol/gen/go/messaging/v1;messagingv1";
+
+import "google/protobuf/timestamp.proto";
+
+// ---- Conversations ----
+
+message CreateConversationRequest {
+  string contact_id = 1;
+  string channel = 2;    // "whatsapp" | "telegram" | "web"
+}
+
+message Conversation {
+  string id = 1;
+  string contact_ref = 2;
+  string channel = 3;
+  google.protobuf.Timestamp opened_at = 4;
+  google.protobuf.Timestamp closed_at = 5;  // zero if still open
+}
+
+message CreateConversationResponse {
+  Conversation conversation = 1;
+}
+
+// ---- Messages ----
+
+message SendMessageRequest {
+  string body = 1;
+  repeated string media_urls = 2;
+}
+
+message Message {
+  string id = 1;
+  string conversation_id = 2;
+  string role = 3;           // "user" | "assistant" | "system"
+  string body = 4;
+  repeated string media_urls = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+}
+
+// ---- LGPD export ----
+
+message ExportResponse {
+  string tenant_id = 1;
+  repeated Conversation conversations = 2;
+  repeated Message messages = 3;
+  // contacts included via crm/v1 when cross-service export aggregator lands
+}
+
+// ---- Twilio webhook ----
+
+// Twilio sends form-urlencoded; this message documents the parsed shape
+// internally for logging + audit. Not part of external API.
+message TwilioWebhookParsed {
+  string message_sid = 1;
+  string from_phone = 2;
+  string to_phone = 3;
+  string body = 4;
+  repeated string media_urls = 5;
+  google.protobuf.Timestamp received_at = 6;
+}

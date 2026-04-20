@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+// HTTP wire contract for services/crm. Per RFC-005 §Item 2.
+//
+// Messages here are the stable API between CRM and its consumers (Python
+// skills runtime, admin Next.js). Breaking changes require v2 — additive
+// fields within v1 allowed (proto3 semantics).
+
+package ibvi.crm.v1;
+
+option go_package = "github.com/ibvi-br/broker-protocol/gen/go/crm/v1;crmv1";
+
+import "google/protobuf/timestamp.proto";
+
+// ---- Contacts ----
+
+message CreateContactRequest {
+  string phone = 1;   // E.164 format, e.g. "+5511987654321"
+}
+
+message CreateContactResponse {
+  string id = 1;
+  string phone = 2;
+}
+
+// ---- Leads ----
+
+message CreateLeadRequest {
+  string contact_id = 1;
+}
+
+message Lead {
+  string id = 1;
+  string contact_ref = 2;
+  string status = 3;       // "new" | "open" | "qualified" | "won" | "lost"
+  string tier = 4;         // "A" | "B" | "C" | ""
+  string broker_id = 5;    // empty if unassigned
+  int32 score = 6;
+  string location = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message CreateLeadResponse {
+  string id = 1;
+  string contact_id = 2;
+}
+
+message GetLeadResponse {
+  Lead lead = 1;
+}
+
+message AssignBrokerResponse {
+  string broker_id = 1;
+}
+
+message QueryLeadsRequest {
+  string status = 1;
+  string tier = 2;
+  int32 min_age_days = 3;
+  string location = 4;
+  int32 limit = 5;   // capped server-side at 100
+}
+
+message QueryLeadsResponse {
+  repeated Lead leads = 1;
+  int32 total = 2;
+}
+
+// ---- Visits ----
+
+message CreateVisitRequest {
+  string lead_id = 1;
+  string broker_id = 2;
+  string scheduled_at = 3;   // ISO-8601
+  string notes = 4;
+}
+
+message Visit {
+  string id = 1;
+  string lead_id = 2;
+  string broker_id = 3;
+  string scheduled_at = 4;
+  string notes = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message CreateVisitResponse {
+  Visit visit = 1;
+}
+
+// ---- LGPD export ----
+
+message ExportResponse {
+  string tenant_id = 1;
+  repeated Lead leads = 2;
+  repeated Visit visits = 3;
+  // proposals included when Phase α §H is wired
+}

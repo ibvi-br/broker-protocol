@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package ibvi.crm.v1;
+
+option go_package = "github.com/ibvi-br/broker-protocol/gen/go/crm/v1;crmv1";
+
+import "google/protobuf/timestamp.proto";
+
+// v1.LeadCreated — emitted when a new lead enters the CRM via any channel.
+message LeadCreated {
+  string lead_id = 1;
+  string contact_ref = 2;   // opaque UUID reference to chat.contacts (no FK)
+  string source = 3;         // "whatsapp" | "web" | "import"
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// v1.LeadAssigned — emitted when a broker is assigned to a lead.
+message LeadAssigned {
+  string lead_id = 1;
+  string broker_id = 2;
+  string assigned_by = 3;    // "auto" | user_id
+  google.protobuf.Timestamp assigned_at = 4;
+}
+
+// v1.ProposalSubmitted — emitted when a proposal is locked in.
+message ProposalSubmitted {
+  string proposal_id = 1;
+  string lead_id = 2;
+  string property_ref = 3;
+  int64 amount_cents = 4;
+  string currency = 5;        // "BRL"
+  google.protobuf.Timestamp submitted_at = 6;
+}

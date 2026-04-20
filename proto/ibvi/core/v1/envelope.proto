@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package ibvi.core.v1;
+
+option go_package = "github.com/ibvi-br/broker-protocol/gen/go/core/v1;corev1";
+
+import "google/protobuf/timestamp.proto";
+
+// Envelope is the 8-field wrapper for all cross-context events per RFC-003.
+// Consumers MUST dedup by event_id and MUST reject events with missing tenant_id.
+message Envelope {
+  // UUID, unique per event. Dedup key on consumer.
+  string event_id = 1;
+
+  // UUID, multi-tenant isolation. Never null.
+  string tenant_id = 2;
+
+  // e.g. "v1.LeadCreated"
+  string event_type = 3;
+
+  // UUID of the aggregate the event is about (lead_id, conversation_id, etc.)
+  string aggregate_id = 4;
+
+  // When the domain event happened.
+  google.protobuf.Timestamp occurred_at = 5;
+
+  // When the event hit the outbox (publisher-side).
+  google.protobuf.Timestamp published_at = 6;
+
+  // W3C traceparent header value for distributed tracing.
+  string trace_id = 7;
+
+  // Domain-specific payload (serialized Protobuf bytes).
+  bytes payload = 8;
+}
